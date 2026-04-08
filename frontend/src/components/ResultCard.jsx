@@ -1,17 +1,14 @@
-import React from 'react'
-
-export default function ResultCard({ result }) {
-  if (result.error) {
-    return <div className="result-card error"><strong>{result.engine}</strong>: {result.error}</div>
-  }
+function ResultCard({ result }) {
   return (
     <div className="result-card">
-      <div className="result-engine">{result.engine}</div>
-      <a href={result.url} target="_blank" rel="noreferrer" className="result-title">
+      <a href={result.url} target="_blank" rel="noopener noreferrer">
         {result.title}
       </a>
-      <div className="result-url">{result.url}</div>
-      <div className="result-snippet">{result.snippet}</div>
+      <div className="url">{result.url}</div>
+      <div className="snippet">{result.snippet}</div>
+      <span className="source">{result.source}</span>
     </div>
-  )
+  );
 }
+
+export default ResultCard;

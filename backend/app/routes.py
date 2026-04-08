@@ -1,7 +1,9 @@
 """API routes."""
 from fastapi import APIRouter, Query
+
 from .aggregator import search
-from .engines import ENGINES
+from .cache import get_history
+from .search import ENGINES
 
 router = APIRouter(prefix="/api")
 
@@ -13,6 +15,11 @@ async def search_endpoint(
 ):
     engine_list = [e.strip() for e in engines.split(",") if e.strip()]
     return await search(q, engine_list)
+
+
+@router.get("/history")
+async def history_endpoint(limit: int = Query(20, ge=1, le=100)):
+    return {"history": get_history(limit)}
 
 
 @router.get("/engines")
