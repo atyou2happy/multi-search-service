@@ -1,16 +1,15 @@
-"""Configuration management."""
+"""Application configuration."""
 import os
-from pydantic_settings import BaseSettings
+from dataclasses import dataclass
 
 
-class Settings(BaseSettings):
-    redis_url: str = "redis://localhost:6379"
-    brave_api_key: str = ""
-    cache_ttl: int = 3600
-    max_results: int = 50
-    search_timeout: int = 10
-
-    model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
+@dataclass
+class Settings:
+    redis_url: str = os.getenv("REDIS_URL", "redis://localhost:6379")
+    brave_api_key: str = os.getenv("BRAVE_API_KEY", "")
+    cache_ttl: int = int(os.getenv("CACHE_TTL", "3600"))
+    max_results: int = int(os.getenv("MAX_RESULTS", "50"))
+    search_timeout: int = int(os.getenv("SEARCH_TIMEOUT", "10"))
 
 
 settings = Settings()

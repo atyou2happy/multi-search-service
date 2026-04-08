@@ -1,15 +1,26 @@
+version: "3.8"
+
 services:
   backend:
-    build: ./multi-search-service/backend
+    build:
+      context: ./backend
+      dockerfile: ../docker/Dockerfile.backend
     ports:
       - "8000:8000"
-    env_file: .env
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - BRAVE_API_KEY=${BRAVE_API_KEY:-}
+      - CACHE_TTL=3600
+      - MAX_RESULTS=50
+      - SEARCH_TIMEOUT=10
     depends_on:
       - redis
     restart: unless-stopped
 
   frontend:
-    build: ./multi-search-service/frontend
+    build:
+      context: ./frontend
+      dockerfile: ../docker/Dockerfile.frontend
     ports:
       - "3000:80"
     depends_on:

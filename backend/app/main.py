@@ -1,13 +1,28 @@
 """FastAPI application entry point."""
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .routes import router
+from .config import settings
+from .routers.search import router
+from .services import cache
+
+logging.basicConfig(level=logging.INFO)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    yield
+    await cache.close_redis()
+
 
 app = FastAPI(
     title="Multi Search Service",
+    description="Unified multi-engine search aggregation service",
     version="0.1.0",
-    description="Unified search aggregation service",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -17,17 +32,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(router)
+app.include_router(router, prefix="/api/v1")
 
 
-@app.get("/api/health")
-async def health():
-    from .cache import redis_client
-
-    try:
-        redis_client.ping()
-        redis_status = "connected"
-    except Exception:
-        redis_status = "disconnected"
-
-    return {"status": "ok", "redis": redis_status}
+@app.get("/")
+async def root():
+    return {"service": "multi-search-service", "version": "0.1.0", "docs": "/docs"}
